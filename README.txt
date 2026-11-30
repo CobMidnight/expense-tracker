@@ -12,3 +12,8 @@ pytest
 
 ## Arayüz
 python gui.py
+
+#Yapılacaklar 
+HARC-44, Silme Komutu
+HARC-45, Ay Seçimi
+HARC-46, CSV'ye aktarma
