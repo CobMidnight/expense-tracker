@@ -9,3 +9,6 @@ python expense_tracker.py summary --year 2026 --month 11
 
 ## Testler
 pytest
+
+## Arayüz
+python gui.py
