@@ -41,6 +41,11 @@ def add_expense(expenses, amount, category, note="", day=None):
     expenses.append(expense)
     return expense
 
+def delete_expense(expenses, index):
+
+    if index < 0 or index >= len(expenses):
+        raise IndexError("Geçersiz sıra.")
+    return expenses.pop(index)
 
 def monthly_summary(expenses, year, month):
     totals = {}

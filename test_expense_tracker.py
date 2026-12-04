@@ -1,6 +1,8 @@
 from datetime import date
 
-from expense_tracker import add_expense, monthly_summary
+import pytest
+
+from expense_tracker import add_expense, delete_expense, monthly_summary
 
 
 def make_data():
@@ -32,3 +34,19 @@ def test_rounding():
     add_expense(expenses, 0.1, "x", day=date(2026, 11, 1))
     add_expense(expenses, 0.2, "x", day=date(2026, 11, 2))
     assert monthly_summary(expenses, 2026, 11) == {"x": 0.3}
+
+def test_delete_removes_and_returns():
+    expenses = make_data()
+    silinen = delete_expense(expenses, 0)
+    assert silinen["amount"] == 200
+    assert len(expenses) == 4
+
+
+def test_delete_invalid_index():
+    with pytest.raises(IndexError):
+        delete_expense(make_data(), 99)
+
+
+def test_delete_negative_index():
+    with pytest.raises(IndexError):
+        delete_expense(make_data(), -1)

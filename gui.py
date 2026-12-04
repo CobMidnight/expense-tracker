@@ -8,7 +8,7 @@ import tkinter as tk
 from datetime import date
 from tkinter import messagebox
 
-from expense_tracker import add_expense, load_expenses, monthly_summary, save_expenses
+from expense_tracker import add_expense, load_expenses, monthly_summary, save_expenses, delete_expense
 
 expenses = load_expenses()
 
@@ -53,6 +53,23 @@ def on_add():
     amount_entry.delete(0, tk.END)
     category_entry.delete(0, tk.END)
     note_entry.delete(0, tk.END)
+
+
+def on_delete():
+    selection = listbox.curselection()
+    if not selection:
+        messagebox.showwarning("Uyarı", "Önce bir harcama seç")
+        return
+
+    sira = selection[0]
+    try:
+        delete_expense(expenses, sira)
+    except IndexError as err:
+        messagebox.showerror("Hata", str(err))
+        return
+
+    save_expenses(expenses)
+    refresh_view()
     
 
 # ---- Pencere ve bileşenler (bu kısma dokunmana gerek yok) ----
@@ -78,6 +95,7 @@ listbox.grid(row=4, column=0, columnspan=2, padx=8, pady=4)
 
 summary_label = tk.Label(root, text="", justify="left")
 summary_label.grid(row=5, column=0, columnspan=2, padx=8, pady=8, sticky="w")
+tk.Button(root, text="Seçileni Sil", command=on_delete).grid(row=6, column=0, columnspan=2, pady=8)
 
 refresh_view()
 root.mainloop()
