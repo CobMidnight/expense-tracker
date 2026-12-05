@@ -10,6 +10,9 @@ from tkinter import messagebox
 
 from expense_tracker import add_expense, load_expenses, monthly_summary, save_expenses, delete_expense
 
+AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+         "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
 expenses = load_expenses()
 
 
@@ -21,13 +24,35 @@ def refresh_view():
             tk.END, f"{e['date']}  {e['amount']:>9.2f} TL  {e['category']}  {e['note']}"
         )
 
-    today = date.today()
-    summary = monthly_summary(expenses, today.year, today.month)
+    try:
+        year = int(year_spin.get())
+        month = int(month_spin.get())
+    except ValueError:
+        summary_label.config(text="Geçersiz ay/yıl")
+        return
+
+    if month < 1 or month > 12:
+        summary_label.config(text="Geçersiz ay/yıl")
+        return
+
+    summary = monthly_summary(expenses, year, month)
+
     if summary:
         lines = [f"{cat}: {total:.2f} TL" for cat, total in summary.items()]
         summary_label.config(text="Bu ay:\n" + "\n".join(lines))
     else:
-        summary_label.config(text="Bu ay henüz harcama yok.")
+        today = date.today()
+        secilen = (year, month)
+        simdi = (today.year, today.month)
+
+        if secilen < simdi:
+            mesaj = f"{AYLAR[month - 1]} {year} için harcama yok."
+        elif secilen > simdi:
+            mesaj = f"{AYLAR[month - 1]} {year} için henüz harcama yok."
+        else:
+            mesaj = "Bu ay harcama yok."
+
+        summary_label.config(text=mesaj)
 
 
 def on_add():
@@ -96,6 +121,20 @@ listbox.grid(row=4, column=0, columnspan=2, padx=8, pady=4)
 summary_label = tk.Label(root, text="", justify="left")
 summary_label.grid(row=5, column=0, columnspan=2, padx=8, pady=8, sticky="w")
 tk.Button(root, text="Seçileni Sil", command=on_delete).grid(row=6, column=0, columnspan=2, pady=8)
+
+tk.Label(root, text="Ay").grid(row=7, column=0, sticky="e", padx=8)
+month_spin = tk.Spinbox(root, from_=1, to=12, width=6, command=refresh_view)
+month_spin.grid(row=7, column=1, sticky="w")
+
+tk.Label(root, text="Yıl").grid(row=8, column=0, sticky="e", padx=8)
+year_spin = tk.Spinbox(root, from_=2000, to=2100, width=6, command=refresh_view)
+year_spin.grid(row=8, column=1, sticky="w")
+
+month_spin.delete(0, tk.END)
+month_spin.insert(0, date.today().month)
+
+year_spin.delete(0, tk.END)
+year_spin.insert(0, date.today().year)
 
 refresh_view()
 root.mainloop()
