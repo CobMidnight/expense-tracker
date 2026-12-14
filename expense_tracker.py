@@ -69,9 +69,11 @@ def print_expenses(expenses):
     if not expenses:
         print("Henüz harcama yok.")
         return
+    toplam = 0
     for e in expenses:
         print(f"{e['date']}  {e['amount']:>9.2f} TL  {e['category']:<12} {e['note']}")
-
+        toplam = toplam + e['amount']
+    print(f"TOPLAM      {toplam:>9.2f} TL")
 
 def build_parser():
     parser = argparse.ArgumentParser(description="Harcama takipçisi")
