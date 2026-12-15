@@ -10,6 +10,7 @@ import argparse
 import json
 from datetime import date
 from pathlib import Path
+import csv
 
 DATA_FILE = Path("expenses.json")
 
@@ -46,6 +47,14 @@ def delete_expense(expenses, index):
     if index < 0 or index >= len(expenses):
         raise IndexError("Geçersiz sıra.")
     return expenses.pop(index)
+
+def export_csv(expenses, path):
+    
+    with open(path, "w", newline="", encoding="utf-8") as csvfile:
+        fieldnames = ["date", "category", "amount", "note"]
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(expenses)
 
 def monthly_summary(expenses, year, month):
     totals = {}
@@ -88,6 +97,8 @@ def build_parser():
 
     today = date.today()
     p_sum = sub.add_parser("summary", help="Aylık kategori özeti")
+    p_exp = sub.add_parser("export", help="Harcamaları CSV'ye aktar")
+    p_exp.add_argument("--path", default="expenses.csv")
     p_sum.add_argument("--year", type=int, default=today.year)
     p_sum.add_argument("--month", type=int, default=today.month)
 
@@ -114,8 +125,9 @@ def main():
         print(f"--- {args.month:02d}/{args.year} özeti ---")
         for category, total in result.items():
             print(f"{category:<12} {total:>9.2f} TL")
-        print(f"{'TOPLAM':<12} {sum(result.values()):>9.2f} TL")
-
+    elif args.command == "export":
+        export_csv(expenses, args.path)
+        print(f"Aktarıldı: {args.path}")
 
 if __name__ == "__main__":
     main()

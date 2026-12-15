@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from expense_tracker import add_expense, delete_expense, monthly_summary
+from expense_tracker import add_expense, delete_expense, monthly_summary, export_csv
 
 
 def make_data():
@@ -50,3 +50,10 @@ def test_delete_invalid_index():
 def test_delete_negative_index():
     with pytest.raises(IndexError):
         delete_expense(make_data(), -1)
+
+def test_export_csv(tmp_path):
+    dosya = tmp_path / "out.csv"
+    export_csv(make_data(), dosya)
+    satirlar = dosya.read_text(encoding="utf-8").splitlines()
+    assert satirlar[0] == "date,category,amount,note"
+    assert len(satirlar) == 6  # 1 başlık + 5 harcama
